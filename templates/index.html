@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROHIT TAXII 2.1 Server Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>ROHIT</h1>
+                    <span>TAXII 2.1 Server</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="overview">
+                    <i class="fa-solid fa-chart-line"></i> Overview
+                </button>
+                <button class="nav-item" data-tab="collections">
+                    <i class="fa-solid fa-folder-open"></i> Collections
+                </button>
+                <button class="nav-item" data-tab="objects">
+                    <i class="fa-solid fa-box-archive"></i> STIX Objects
+                </button>
+                <button class="nav-item" data-tab="terminal">
+                    <i class="fa-solid fa-terminal"></i> API Integration
+                </button>
+            </nav>
+
+            <div class="server-status-card">
+                <div class="status-indicator online"></div>
+                <div class="status-details">
+                    <p class="status-label">TAXII Service</p>
+                    <p class="status-value">Active & Secure</p>
+                </div>
+            </div>
+            
+            <div class="auth-info">
+                <p class="auth-title"><i class="fa-solid fa-lock"></i> API Credentials</p>
+                <div class="cred-row">
+                    <span>User:</span> <code class="cred-val">admin</code>
+                </div>
+                <div class="cred-row">
+                    <span>Pass:</span> <code class="cred-val">admin</code>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="content-header">
+                <div class="header-left">
+                    <h2 id="current-tab-title">System Overview</h2>
+                    <p class="header-subtitle" id="current-tab-subtitle">Real-time stats and status of threat intelligence feeds</p>
+                </div>
+                <div class="header-right">
+                    <div class="refresh-badge" id="refresh-data-btn">
+                        <i class="fa-solid fa-arrows-rotate"></i> Sync Data
+                    </div>
+                </div>
+            </header>
+
+            <div class="tab-content-wrapper">
+                <section class="tab-pane active" id="tab-overview">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon-wrapper purple">
+                                <i class="fa-solid fa-folder"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Total Collections</span>
+                                <h3 class="stat-value" id="stat-collections-count">-</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon-wrapper cyan">
+                                <i class="fa-solid fa-database"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Total STIX Objects</span>
+                                <h3 class="stat-value" id="stat-objects-count">-</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon-wrapper green">
+                                <i class="fa-solid fa-bullseye"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Indicators</span>
+                                <h3 class="stat-value" id="stat-indicators-count">-</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon-wrapper red">
+                                <i class="fa-solid fa-spider"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Malware Families</span>
+                                <h3 class="stat-value" id="stat-malware-count">-</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-row">
+                        <div class="card flex-2">
+                            <div class="card-header">
+                                <h3>STIX Object Distribution</h3>
+                                <p class="card-subtitle">Count of objects stored by type</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="distribution-list" id="distribution-chart-list">
+                                    <div class="empty-state">Loading threat distribution...</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card flex-3">
+                            <div class="card-header">
+                                <h3>Quick CTI Publisher</h3>
+                                <p class="card-subtitle">Push STIX 2.1 bundles directly to a collection</p>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="publish-collection">Target Collection</label>
+                                    <select id="publish-collection" class="form-control">
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="publish-payload">STIX Object JSON</label>
+                                    <textarea id="publish-payload" class="form-control code-editor" placeholder='{
+  "type": "indicator",
+  "spec_version": "2.1",
+  "id": "indicator--unique-uuid",
+  "name": "Malicious Hostname",
+  "pattern": "[domain-name:value = \"attacker.com\"]",
+  "pattern_type": "stix",
+  "valid_from": "2026-06-14T00:00:00Z"
+}'></textarea>
+                                </div>
+                                <div id="publish-error" class="error-msg hidden"></div>
+                                <div id="publish-success" class="success-msg hidden"></div>
+                                <button class="btn btn-primary" id="publish-btn">
+                                    <i class="fa-solid fa-paper-plane"></i> Publish STIX Object
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card full-width">
+                        <div class="card-header">
+                            <h3>Recently Added Intelligence</h3>
+                            <p class="card-subtitle">The latest indicators and threat structures committed to database</p>
+                        </div>
+                        <div class="card-body overflow-x">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>STIX Type</th>
+                                        <th>ID / Name</th>
+                                        <th>Collection</th>
+                                        <th>Modified</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-objects-table-body">
+                                    <tr>
+                                        <td colspan="5" class="table-loading">Loading recent objects...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-pane" id="tab-collections">
+                    <div class="split-layout">
+                        <div class="card flex-2">
+                            <div class="card-header header-with-btn">
+                                <div>
+                                    <h3>Feed Collections</h3>
+                                    <p class="card-subtitle">Active TAXII collections hosted on this server</p>
+                                </div>
+                                <button class="btn btn-sm btn-secondary" id="show-add-collection-btn">
+                                    <i class="fa-solid fa-plus"></i> New
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div id="add-collection-section" class="form-drawer hidden">
+                                    <h4 class="form-drawer-title">Add Collection</h4>
+                                    <div class="form-group">
+                                        <label for="new-col-title">Collection Title</label>
+                                        <input type="text" id="new-col-title" class="form-control" placeholder="e.g. Finance Sector Indicators">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="new-col-desc">Description</label>
+                                        <textarea id="new-col-desc" class="form-control" placeholder="Brief description of the collection scope"></textarea>
+                                    </div>
+                                    <div class="btn-group">
+                                        <button class="btn btn-primary btn-sm" id="save-collection-btn">Save</button>
+                                        <button class="btn btn-outline btn-sm" id="cancel-collection-btn">Cancel</button>
+                                    </div>
+                                    <hr class="drawer-divider">
+                                </div>
+
+                                <div class="collections-list-container" id="collections-list">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card flex-3" id="collection-detail-card">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-folder-open icon-large"></i>
+                                <h4>No Collection Selected</h4>
+                                <p>Select a collection from the list to view detail mappings, access controls, and object counts.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-pane" id="tab-objects">
+                    <div class="card full-width">
+                        <div class="card-header flex-header">
+                            <div>
+                                <h3>STIX Object Repository</h3>
+                                <p class="card-subtitle">Inspect, search, and validate raw STIX 2.1 payloads</p>
+                            </div>
+                            <div class="filters-container">
+                                <select id="filter-object-collection" class="form-control filter-item">
+                                </select>
+                                <select id="filter-object-type" class="form-control filter-item">
+                                    <option value="">All Types</option>
+                                    <option value="indicator">Indicators</option>
+                                    <option value="threat-actor">Threat Actors</option>
+                                    <option value="malware">Malware</option>
+                                    <option value="campaign">Campaigns</option>
+                                    <option value="relationship">Relationships</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="split-inspector">
+                                <div class="inspector-list-pane">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Type</th>
+                                                <th>Name / ID</th>
+                                                <th>Modified</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="inspector-table-body">
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="inspector-view-pane">
+                                    <div class="inspector-view-header">
+                                        <span class="pane-title"><i class="fa-solid fa-code"></i> STIX Object Payload</span>
+                                        <button class="btn btn-xs btn-secondary" id="copy-stix-json-btn">
+                                            <i class="fa-solid fa-copy"></i> Copy
+                                        </button>
+                                    </div>
+                                    <pre class="json-code-block" id="inspector-json-viewer">Select a STIX object from the list to view its complete JSON details.</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tab-pane" id="tab-terminal">
+                    <div class="card full-width">
+                        <div class="card-header">
+                            <h3>TAXII 2.1 Integration Guide</h3>
+                            <p class="card-subtitle">Commands and endpoints to connect standard CTI clients (OpenCTI, MISP, MineMeld) to this server.</p>
+                        </div>
+                        <div class="card-body">
+                            <div class="integration-guide">
+                                
+                                <div class="guide-step">
+                                    <h4>1. Server Discovery Endpoint</h4>
+                                    <p class="guide-desc">Discovery offers service settings and confirms matching roots. Security uses HTTP Basic Auth.</p>
+                                    <div class="terminal-block">
+                                        <pre><code id="curl-discovery">curl -X GET -H "Accept: application/taxii+json;version=2.1" -u admin:admin http://localhost:5000/taxii2/</code></pre>
+                                        <button class="btn-copy-terminal" onclick="copyText('curl-discovery')"><i class="fa-solid fa-copy"></i> Copy</button>
+                                    </div>
+                                </div>
+
+                                <div class="guide-step">
+                                    <h4>2. Pulling Feeds (All Collections)</h4>
+                                    <p class="guide-desc">Fetch the list of threat intelligence directories (Collections) available on the server.</p>
+                                    <div class="terminal-block">
+                                        <pre><code id="curl-collections">curl -X GET -H "Accept: application/taxii+json;version=2.1" -u admin:admin http://localhost:5000/taxii2/api1/collections/</code></pre>
+                                        <button class="btn-copy-terminal" onclick="copyText('curl-collections')"><i class="fa-solid fa-copy"></i> Copy</button>
+                                    </div>
+                                </div>
+
+                                <div class="guide-step">
+                                    <h4>3. Extract STIX Objects from Collection</h4>
+                                    <p class="guide-desc">Get the STIX JSON payload envelopes directly. You can pass query filters like type or date parameters.</p>
+                                    <div class="terminal-block">
+                                        <pre><code id="curl-objects">curl -X GET -H "Accept: application/taxii+json;version=2.1" -u admin:admin http://localhost:5000/taxii2/api1/collections/91a7b524-656e-4ad5-b7f1-81d7403a7b60/objects/?match[type]=indicator</code></pre>
+                                        <button class="btn-copy-terminal" onclick="copyText('curl-objects')"><i class="fa-solid fa-copy"></i> Copy</button>
+                                    </div>
+                                </div>
+
+                                <div class="guide-step">
+                                    <h4>4. Push Intel (POST Objects)</h4>
+                                    <p class="guide-desc">Upload CTI indicators directly using the standard TAXII POST command with JSON payloads.</p>
+                                    <div class="terminal-block">
+                                        <pre><code id="curl-post-objects">curl -X POST -H "Content-Type: application/taxii+json;version=2.1" -H "Accept: application/taxii+json;version=2.1" -u admin:admin -d '{"objects":[{"type":"indicator","spec_version":"2.1","id":"indicator--f47ac10b-58cc-4372-a567-0e02b2c3d479","name":"Phishing IP Address","pattern":"[ipv4-addr:value = \"203.0.113.10\"]","pattern_type":"stix","valid_from":"2026-06-14T00:00:00Z"}]}' http://localhost:5000/taxii2/api1/collections/91a7b524-656e-4ad5-b7f1-81d7403a7b60/objects/</code></pre>
+                                        <button class="btn-copy-terminal" onclick="copyText('curl-post-objects')"><i class="fa-solid fa-copy"></i> Copy</button>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast" class="toast hidden">
+        <span id="toast-message">Notification message here</span>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
